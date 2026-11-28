@@ -38,9 +38,14 @@
           <a href="#panel-trabajador" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3">
             <i class="bi bi-shield-lock-fill me-1"></i>Panel Trabajador
           </a>
-          <a th:href="@{/logout}" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3">
-            <i class="bi bi-box-arrow-right me-1"></i>Salir
-          </a>
+          <!-- ===== INICIO PARTE DE PERCY (bloque 1): Salir en la barra superior, ahora POST ===== -->
+          <!-- Se cambió el enlace <a> por un formulario POST para cumplir con Spring Security -->
+          <form th:action="@{/logout}" method="post" class="d-inline m-0">
+            <button type="submit" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3">
+              <i class="bi bi-box-arrow-right me-1"></i>Salir
+            </button>
+          </form>
+          <!-- ===== FIN PARTE DE PERCY (bloque 1) ===== -->
         </div>
 
         <button th:if="${!esTrabajador}" id="btnLoginShow" type="button" class="btn btn-sm btn-light text-dark fw-bold"
@@ -116,6 +121,28 @@
               <span>Reservar Mesa</span>
             </a>
           </div>
+
+          <!-- ===== INICIO PARTE DE PERCY (bloque 2): acceso y salida en móvil ===== -->
+          <!-- En móvil la barra superior está oculta (d-none d-md-block), así que el acceso va dentro del menú -->
+          <div class="d-md-none w-100 mt-3 pt-3 border-top border-white border-opacity-10">
+            <div th:if="${esTrabajador}" class="d-grid gap-2">
+              <a href="#panel-trabajador" class="btn btn-warning text-dark fw-bold rounded-pill">
+                <i class="bi bi-shield-lock-fill me-1"></i>Panel Trabajador
+              </a>
+              <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-danger fw-bold rounded-pill w-100">
+                  <i class="bi bi-box-arrow-right me-1"></i>Salir
+                </button>
+              </form>
+            </div>
+            <div th:if="${!esTrabajador}" class="d-grid">
+              <button type="button" class="btn btn-light text-dark fw-bold" data-bs-toggle="modal"
+                data-bs-target="#loginModal">
+                <i class="bi bi-person-circle me-1"></i>Iniciar Sesión
+              </button>
+            </div>
+          </div>
+          <!-- ===== FIN PARTE DE PERCY (bloque 2) ===== -->
         </div>
 
       </div>
@@ -1167,19 +1194,26 @@
         <div
           class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom border-secondary border-opacity-50">
           <div>
-            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2"><i
-                class="bi bi-shield-lock-fill me-1"></i>Modo Administrador</span>
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2"><!-- ===== INICIO PARTE DE PERCY (bloque 5): badge según rol ===== -->
+            <i
+                class="bi bi-shield-lock-fill me-1"></i><span th:text="${esAdmin} ? 'Modo Administrador' : 'Modo Trabajador'">Modo Trabajador</span></span>
+            <!-- ===== FIN PARTE DE PERCY (bloque 5) ===== -->
             <h2 class="display-6 fw-bold text-white mb-1">Panel de Gestión del Trabajador</h2>
             <p class="text-light text-opacity-75 small mb-0">Gestión en tiempo real de productos, reservas de comensales
               y clientes frecuentes</p>
           </div>
-          <a th:href="@{/logout}" class="btn btn-outline-danger px-4 rounded-pill">
-            <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
-          </a>
+          <!-- ===== INICIO PARTE DE PERCY (bloque 4): Cerrar sesión del panel, ahora POST ===== -->
+          <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-outline-danger px-4 rounded-pill">
+              <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
+            </button>
+          </form>
+          <!-- ===== FIN PARTE DE PERCY (bloque 4) ===== -->
         </div>
 
+        <!-- ===== INICIO PARTE DE PERCY (bloque 6): gestión de platos solo para ADMIN ===== -->
         <!-- 1. GESTIÓN DEL MENÚ (CRUD PRODUCTOS) -->
-        <div class="card shadow-lg border border-white border-opacity-10 rounded-4 p-4 mb-5"
+        <div th:if="${esAdmin}" class="card shadow-lg border border-white border-opacity-10 rounded-4 p-4 mb-5"
           style="background: #1a1a2e;">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
@@ -1233,6 +1267,8 @@
             </table>
           </div>
         </div>
+
+        <!-- ===== FIN PARTE DE PERCY (bloque 6) ===== -->
 
         <div class="modal fade" id="modalEliminarPlato" tabindex="-1" aria-labelledby="modalEliminarPlatoLabel"
           aria-hidden="true">
@@ -1540,18 +1576,20 @@
         </div>
 
         <div class="modal-body p-4">
-          <div th:if="${errorLogin}" id="loginErrorAlert"
+          <!-- ===== INICIO PARTE DE PERCY (bloque 3): mensaje de error del login ===== -->
+          <!-- Usa ?error de Spring Security (param.error) en lugar de errorLogin del controlador -->
+          <div th:if="${param.error != null}" id="loginErrorAlert"
             class="alert alert-danger d-flex align-items-center py-2 px-3 mb-3 rounded-3" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
             <div>
-              <strong>Error:</strong> Correo o contraseña incorrectos.
+              <strong>Error:</strong> Usuario o contraseña incorrectos.
             </div>
           </div>
 
           <form id="loginForm" th:action="@{/login}" method="post" class="needs-validation" novalidate>
 
             <div class="form-floating mb-3">
-              <input type="text" name="usuario" class="form-control bg-light" id="loginEmail" placeholder="trabajador"
+              <input type="text" name="usuario" class="form-control bg-light" id="loginEmail" placeholder="Usuario o correo"
                 required>
               <label for="loginEmail" class="text-dark">
                 <i class="bi bi-person-fill me-2"></i>Usuario o Correo
@@ -1559,12 +1597,13 @@
             </div>
 
             <div class="form-floating mb-4">
-              <input type="password" name="clave" class="form-control bg-light" id="loginPassword" placeholder="1234"
+              <input type="password" name="clave" class="form-control bg-light" id="loginPassword" placeholder="Contraseña"
                 required>
               <label for="loginPassword" class="text-dark">
                 <i class="bi bi-key-fill me-2"></i>Contraseña
               </label>
             </div>
+            <!-- ===== FIN PARTE DE PERCY (bloque 3) ===== -->
 
             <button type="submit" class="btn btn-lg w-100 fw-bold"
               style="background: var(--accent-color); color: white; border: none; border-radius: 8px;">
