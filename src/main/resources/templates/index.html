@@ -1590,6 +1590,12 @@
     integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
     crossorigin="anonymous"></script>
 
+  <!-- Spring Security redirige a /login cuando se pide una página protegida sin sesión -->
+  <script th:if="${param.login != null and !esTrabajador}">
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
+    history.replaceState(null, '', location.pathname);
+  </script>
+
   <script th:src="@{/main.js}" src="main.js"></script>
 
 </body>
