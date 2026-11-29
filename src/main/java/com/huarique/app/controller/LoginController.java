@@ -1,36 +1,24 @@
 package com.huarique.app.controller;
 
-import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// POST /login y POST /logout los procesa Spring Security (ver SecurityConfig)
 @Controller
 public class LoginController {
 
-    private static final String USUARIO = "trabajador";
-    private static final String CLAVE = "1234";
-
-    @PostMapping("/login")
-    public String login(@RequestParam String usuario, @RequestParam String clave, HttpSession session, RedirectAttributes redirectAttributes) {
-        if ((USUARIO.equalsIgnoreCase(usuario) || "trabajador@gmail.com".equalsIgnoreCase(usuario)) && CLAVE.equals(clave)) {
-            session.setAttribute("trabajador", true);
+    // El formulario de acceso es el modal de index.html; esta ruta solo lo abre
+    @GetMapping("/login")
+    public String login(Authentication authentication) {
+        if (authentication != null) {
             return "redirect:/";
         }
-        redirectAttributes.addFlashAttribute("errorLogin", true);
-        return "redirect:/";
+        return "redirect:/?login";
     }
 
     @GetMapping("/login-invitado")
     public String loginInvitado() {
-        return "redirect:/";
-    }
-
-    @GetMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
         return "redirect:/";
     }
 }
