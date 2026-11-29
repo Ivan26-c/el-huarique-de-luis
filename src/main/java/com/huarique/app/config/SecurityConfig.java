@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -17,6 +16,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -60,7 +60,7 @@ public class SecurityConfig {
                         .logoutRequestMatcher(pathPattern(HttpMethod.POST, "/logout"))
                         .logoutSuccessUrl("/")
                         .deleteCookies("JSESSIONID"))
-                .csrf(Customizer.withDefaults())
+                .csrf(csrf -> csrf.csrfTokenRequestHandler(tokenCsrfAlInicio()))
                 .requestCache(cache -> cache.requestCache(paginasParaVolver()))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(entradaSinSesion()));
 
@@ -94,6 +94,15 @@ public class SecurityConfig {
             throw new IllegalStateException("Defina la variable de entorno " + variable + " antes de iniciar la aplicación");
         }
         return clave;
+    }
+
+    // index.html es grande y Tomcat empieza a enviarlo antes de que Thymeleaf
+    // llegue a los formularios. Si el token CSRF se creara recién ahí ya no se
+    // podría abrir la sesión, así que se genera al inicio de cada petición.
+    private XorCsrfTokenRequestAttributeHandler tokenCsrfAlInicio() {
+        XorCsrfTokenRequestAttributeHandler handler = new XorCsrfTokenRequestAttributeHandler();
+        handler.setCsrfRequestAttributeName(null);
+        return handler;
     }
 
     // Después del login solo se vuelve a los formularios de platos.

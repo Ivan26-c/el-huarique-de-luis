@@ -103,6 +103,15 @@ class SecurityConfigTest {
     }
 
     @Test
+    void elTokenCsrfSeCreaAntesDeResponder() throws Exception {
+        // /status no tiene formularios: si la sesión existe es porque el token
+        // se generó al inicio, antes de que la vista empiece a escribirse
+        MvcResult resultado = mvc.perform(get("/status")).andReturn();
+
+        assertThat(resultado.getRequest().getSession(false)).isNotNull();
+    }
+
+    @Test
     void reservaSinCsrfNoSeRegistra() throws Exception {
         int antes = reservaService.listarTodas().size();
 
