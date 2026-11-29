@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------- BLOQUE C (PERCY): validación y modal del login ----------
   // C1. Validación del formulario de login en el navegador.
   //     Si falta usuario o clave, bloquea el envío y muestra los mensajes
-  //     de "invalid-feedback" (clase was-validated de Bootstrap).
+  //     Si falta usuario o clave, bloquea el envío y marca los campos en rojo (was-validated de Bootstrap).
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', function (event) {
@@ -122,9 +122,9 @@ document.addEventListener('DOMContentLoaded', () => {
   //     reaparece si el usuario vuelve a abrir el modal sin volver a fallar.
   if (loginModalEl) {
     loginModalEl.addEventListener('hidden.bs.modal', () => {
-      const alert = document.getElementById('loginErrorAlert');
-      if (alert) {
-        alert.remove();
+            const alerta = document.getElementById('loginErrorAlert');
+      if (alerta) {
+        alerta.remove();
       }
     });
   }
