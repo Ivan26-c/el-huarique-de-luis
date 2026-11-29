@@ -1,6 +1,13 @@
 package com.huarique.app.config;
 
+import com.huarique.app.seguridad.FiltroJwt;
+import com.huarique.app.seguridad.JwtService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -12,14 +19,12 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
-import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.util.StringUtils;
 
 import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
@@ -30,6 +35,27 @@ public class SecurityConfig {
 
     private static final String TRABAJADOR = "TRABAJADOR";
     private static final String ADMIN = "ADMIN";
+
+    @Bean
+    public AuthenticationManager autenticacion(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
+    @Bean
+    @Order(1)
+    public SecurityFilterChain api(HttpSecurity http, JwtService jwt, UserDetailsService usuarios) throws Exception {
+        return http.securityMatcher("/api/**")
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/auth/token").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(TRABAJADOR, ADMIN)
+                        .requestMatchers("/api/reservas", "/api/reservas/**").hasAnyRole(TRABAJADOR, ADMIN)
+                        .anyRequest().hasRole(ADMIN))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .addFilterBefore(new FiltroJwt(jwt, usuarios), UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
 
     @Bean
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -44,10 +70,6 @@ public class SecurityConfig {
                         .requestMatchers("/productos/**").hasRole(ADMIN)
                         // Atender, cancelar o eliminar reservas: trabajador y administrador
                         .requestMatchers("/reservas/**").hasAnyRole(TRABAJADOR, ADMIN)
-                        // API: misma tabla de permisos mientras se integra JWT
-                        .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(TRABAJADOR, ADMIN)
-                        .requestMatchers("/api/reservas/**").hasAnyRole(TRABAJADOR, ADMIN)
-                        .requestMatchers("/api/**").hasRole(ADMIN)
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -62,7 +84,7 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID"))
                 .csrf(csrf -> csrf.csrfTokenRequestHandler(tokenCsrfAlInicio()))
                 .requestCache(cache -> cache.requestCache(paginasParaVolver()))
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(entradaSinSesion()));
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")));
 
         return http.build();
     }
@@ -116,18 +138,4 @@ public class SecurityConfig {
         return cache;
     }
 
-    // Sin sesión iniciada: la web redirige al login y la API responde 401.
-    private AuthenticationEntryPoint entradaSinSesion() {
-        RequestMatcher api = pathPattern("/api/**");
-        AuthenticationEntryPoint login = new LoginUrlAuthenticationEntryPoint("/login");
-        AuthenticationEntryPoint noAutorizado = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
-
-        return (request, response, ex) -> {
-            if (api.matches(request)) {
-                noAutorizado.commence(request, response, ex);
-            } else {
-                login.commence(request, response, ex);
-            }
-        };
-    }
 }

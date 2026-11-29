@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
+  <meta name="_csrf" th:content="${_csrf.token}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -1017,6 +1018,7 @@
           <div class="col-lg-8">
             <div class="card shadow-lg border border-white border-opacity-10 rounded-4 p-4 p-md-5"
               style="background: #1a1a2e;">
+              <p th:if="${errorReserva}" class="alert alert-danger" role="alert" th:text="${errorReserva}"></p>
               <form id="reservaForm" th:action="@{/reservas/registrar}" th:object="${reserva}" method="post"
                 class="needs-validation" novalidate>
                 <div class="row g-3">
@@ -1034,10 +1036,9 @@
                   </div>
                   <div class="col-md-12">
                     <label for="resSede" class="form-label fw-semibold text-white">Sede</label>
-                    <select class="form-select" id="resSede" th:field="*{sede}" required>
+                    <select class="form-select" id="resSede" th:field="*{sede.id}" required>
                       <option value="" selected disabled>Seleccione una sede...</option>
-                      <option value="Castilla (Av. Progreso 1213)">Sede Castilla</option>
-                      <option value="Piura Centro">Sede Piura</option>
+                      <option th:each="s : ${sedes}" th:value="${s.id}" th:text="${s.nombre}"></option>
                     </select>
                     <div class="invalid-feedback">Por favor seleccione una sede.</div>
                   </div>
@@ -1122,7 +1123,7 @@
                     <div class="text-truncate">
                       <div class="text-white-50 small fw-semibold">Sede:</div>
                       <span class="text-white fw-bold" id="modalReservaSede"
-                        th:text="${reservaExitosa != null ? reservaExitosa.sede : 'Castilla (Av. Progreso 1213)'}">Castilla
+                        th:text="${reservaExitosa != null ? reservaExitosa.sede.nombre : 'Castilla (Av. Progreso 1213)'}">Castilla
                         (Av. Progreso 1213)</span>
                     </div>
                   </div>
@@ -1280,9 +1281,9 @@
                     data-bs-dismiss="modal">
                     Cancelar
                   </button>
-                  <a id="btnConfirmarEliminar" href="#" class="btn btn-danger px-4 rounded-pill fw-bold">
+                  <form id="btnConfirmarEliminar" th:action="@{/}" method="post"><button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">
                     <i class="bi bi-trash-fill me-1"></i>Sí, eliminar
-                  </a>
+                  </button></form>
                 </div>
               </div>
             </div>
@@ -1312,9 +1313,9 @@
                     data-bs-dismiss="modal">
                     Cancelar
                   </button>
-                  <a id="btnConfirmarEliminarReserva" href="#" class="btn btn-danger px-4 rounded-pill fw-bold">
+                  <form id="btnConfirmarEliminarReserva" th:action="@{/}" method="post"><button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">
                     <i class="bi bi-trash-fill me-1"></i>Sí, eliminar
-                  </a>
+                  </button></form>
                 </div>
               </div>
             </div>
@@ -1359,7 +1360,7 @@
                   <td class="text-center text-secondary fw-bold" th:text="${r.id}">1</td>
                   <td class="fw-semibold text-white" th:text="${r.nombre}">Carlos Mendoza</td>
                   <td th:text="${r.telefono}">987654321</td>
-                  <td th:text="${r.sede}">Castilla</td>
+                  <td th:text="${r.sede.nombre}">Castilla</td>
                   <td>
                     <span th:text="${r.fecha}">2026-09-28</span>
                     <small class="text-warning d-block" th:text="${r.hora}">13:30</small>
@@ -1382,11 +1383,11 @@
                   <td class="text-center">
                     <div class="btn-group btn-group-sm" role="group">
                       <button type="button" class="btn btn-outline-success" title="Confirmar Reserva"
-                        th:onclick="'actualizarEstadoReserva(' + ${r.id} + ', \'Confirmada\')'">
+                        th:data-id="${r.id}" onclick="actualizarEstadoReserva(this.dataset.id, 'Confirmada')">
                         <i class="bi bi-check-lg"></i>
                       </button>
                       <button type="button" class="btn btn-outline-warning" title="Marcar como Cancelada"
-                        th:onclick="'actualizarEstadoReserva(' + ${r.id} + ', \'Cancelada\')'">
+                        th:data-id="${r.id}" onclick="actualizarEstadoReserva(this.dataset.id, 'Cancelada')">
                         <i class="bi bi-slash-circle"></i>
                       </button>
                       <button type="button" class="btn btn-outline-danger" title="Eliminar Reserva" th:data-id="${r.id}"
@@ -1432,9 +1433,9 @@
                         class="bi bi-award me-1"></i>#3</span>
                     <span th:if="${stat.index > 2}" class="text-secondary" th:text="'#' + ${stat.count}">#4</span>
                   </td>
-                  <td class="fw-semibold text-white" th:text="${c.key}">Nombre</td>
+                  <td class="fw-semibold text-white" th:text="${c.nombre}">Nombre</td>
                   <td class="text-center">
-                    <span class="badge bg-warning text-dark fw-bold px-3 py-2" th:text="${c.value} + ' reservas'">1
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-2" th:text="${c.cantidad} + ' reservas'">1
                       reservas</span>
                   </td>
                 </tr>

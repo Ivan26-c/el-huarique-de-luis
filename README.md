@@ -1,22 +1,41 @@
-Instalación: Asegúrate de tener instalado MySQL 8 (o MariaDB/XAMPP) en tu computadora.   
-Variable de entorno: Define la variable de entorno DB_PASSWORD con tu contraseña de MySQL antes de arrancar (por ejemplo, en PowerShell: $env:DB_PASSWORD="tu_clave"). Si tu usuario root no tiene contraseña, puedes dejarla vacía.
-Ejecución: Ejecuta el proyecto mediante la terminal utilizando el comando del Maven Wrapper:   Bash.\mvnw.cmd spring-boot:run
+# El Huarique de Luis
 
-Cuentas de acceso: la web usa Spring Security con dos cuentas de demostración, trabajador (rol TRABAJADOR) y admin (rol ADMIN). Las claves no se guardan en el repositorio: se leen de variables de entorno y se cifran con BCrypt al iniciar. Antes de arrancar, en PowerShell:
+Aplicación Spring Boot del restaurante. Desde la carta, un visitante puede reservar una mesa. El trabajador atiende las reservas y el administrador también mantiene los platos destacados. Las vistas Thymeleaf y la API REST comparten los mismos registros de MySQL.
 
-    $env:TRABAJADOR_PASSWORD="clave_del_trabajador"
-    $env:ADMIN_PASSWORD="clave_del_admin"
+## Ejecutar el proyecto
 
-Si falta alguna de las dos, la aplicación no inicia y lo indica en la consola.
+Usa Java 21 y MySQL 8. Ejecuta los comandos desde la carpeta de `pom.xml`. Por defecto, la aplicación conecta con `huarique_db` en el puerto 3306 como `root`. Si la base aún no existe, la cuenta necesita permiso para crearla. Puedes indicar otro usuario mediante `SPRING_DATASOURCE_USERNAME`.
 
-Permisos por rol:
+En PowerShell, configura las credenciales en la misma ventana desde la que vas a arrancar. El siguiente ejemplo pide las claves sin mostrarlas y genera una clave de firma de 32 bytes.
+
+```powershell
+$env:DB_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Clave de MySQL' -AsSecureString)).Password
+$env:TRABAJADOR_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Clave para trabajador' -AsSecureString)).Password
+$env:ADMIN_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Clave para admin' -AsSecureString)).Password
+$bytes = New-Object byte[] 32
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+.\mvnw.cmd spring-boot:run
+```
+
+Abre [la web local](http://localhost:8080). Para reiniciar durante la demostración, vuelve a ejecutar solo el último comando en la misma ventana. Mantener la clave de firma permite seguir usando un JWT vigente después del reinicio. El proyecto carga sus datos de ejemplo según las comprobaciones de `DataLoader`; las sedes del formulario se consultan en la base existente.
+
+## Permisos
 
 | Acción | Visitante | Trabajador | Administrador |
 |---|---|---|---|
-| Ver la carta y registrar una reserva (`/`, `POST /reservas/registrar`) | Sí | Sí | Sí |
-| Ver reservas y clientes frecuentes, atender o cancelar reservas (`/reservas/**`) | No | Sí | Sí |
-| Crear, editar y eliminar platos (`/productos/**`) | No | No | Sí |
-| Consultar la API y gestionar reservas (`GET /api/**`, `/api/reservas/**`) | No | Sí | Sí |
-| Modificar platos y categorías en la API (`POST`, `PUT`, `PATCH`, `DELETE` en `/api/**`) | No | No | Sí |
+| Consultar carta y reservar en la web | Sí | Sí | Sí |
+| Ver clientes frecuentes y atender reservas | — | Sí | Sí |
+| Crear, editar y eliminar platos destacados | — | — | Sí |
+| Leer la API y gestionar reservas con Bearer | — | Sí | Sí |
+| Modificar platos o categorías por API | — | — | Sí |
 
-El login se envía por `POST /login` con los campos `usuario` y `clave`; la salida es `POST /logout`. Ambos formularios llevan el token CSRF que agrega Thymeleaf con `th:action`. Sin sesión, una página protegida redirige a `/login` y la API responde 401; con un rol insuficiente la respuesta es 403.
+## Reproducir las pruebas
+
+Ejecuta `.\mvnw.cmd test` para las pruebas automáticas o `.\mvnw.cmd package` para producir el JAR en `target/`. Las pruebas de Maven usan H2 en memoria con datos de demostración. La ejecución normal usa MySQL.
+
+Para Postman, inicia la aplicación sobre una **base de demostración**. La colección crea, modifica y elimina registros. Importa [la colección](postman/Huarique-API.postman_collection.json), crea las variables de entorno locales `claveTrabajador` y `claveAdmin` con los valores que asignaste y ejecuta toda la colección desde el Runner. `baseUrl` vale `http://localhost:8080` por defecto. Los tokens viven durante esa ejecución. Las capturas de `postman/capturas` corresponden al avance 3.
+
+Consulta la [explicación paso a paso de Junior y la integración final](GUIA_AVANCE_4.md) y el [reparto original](AVANCE_4.md).

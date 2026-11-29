@@ -23,6 +23,14 @@
             </div>
 
             <form th:action="@{/productos/nuevo}" th:object="${plato}" method="post">
+                <ul class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">
+                    <li th:each="mensaje : ${#fields.allErrors()}" th:text="${mensaje}"></li>
+                </ul>
+                <label for="categoria" class="form-label fw-semibold text-white">Categoría</label>
+                <select id="categoria" class="form-select bg-dark text-white border-secondary mb-3" th:field="*{categoria.id}" required>
+                    <option value="">Seleccione una categoría</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                </select>
                 <div class="mb-3">
                     <label class="form-label fw-semibold text-white">Nombre del Plato</label>
                     <input type="text" class="form-control bg-dark text-white border-secondary" th:field="*{nombre}"

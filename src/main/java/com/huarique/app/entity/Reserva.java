@@ -45,6 +45,12 @@ public class Reserva {
     @Column(nullable = false)
     private Integer personas;
 
+    @Column(nullable = false, columnDefinition = "varchar(16) default 'Pendiente'")
+    private String estado = "Pendiente";
+
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    public String getEstado() { return estado; }
+
     public Reserva() {
     }
 

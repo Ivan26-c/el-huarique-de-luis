@@ -48,6 +48,13 @@ public class ReservaApiService {
         });
     }
 
+    public boolean cambiarEstado(Long id, String estado) {
+        if (!List.of("Confirmada", "Cancelada", "Pendiente").contains(estado)) {
+            throw new IllegalArgumentException("Estado de reserva inválido");
+        }
+        return reservaRepository.cambiarEstado(id, estado) == 1;
+    }
+
     public boolean eliminar(Long id) {
         if (!reservaRepository.existsById(id)) {
             return false;

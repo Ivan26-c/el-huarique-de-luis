@@ -1,0 +1,43 @@
+41 peticiones, 67 aserciones, 0 fallos. MySQL 8.
+
+GET | Reservas sin token | 401
+POST | Login del trabajador | 200
+GET | Trabajador consulta reservas | 200
+POST | Trabajador sin permiso para crear categorías | 403
+POST | Login del administrador para el CRUD | 200
+GET | Listar sedes | 200
+GET | Obtener sede por id | 200
+GET | Sede inexistente (404) | 404
+GET | Listar categorías | 200
+POST | Crear categoría (201) | 201
+GET | Obtener categoría por id | 200
+PUT | Actualizar categoría (PUT) | 200
+POST | Categoría duplicada (400) | 400
+POST | Categoría sin nombre (400) | 400
+DELETE | Eliminar categoría con platos (409) | 409
+GET | Categoría inexistente (404) | 404
+GET | Listar platos | 200
+POST | Crear plato (201) | 201
+GET | Obtener plato por id | 200
+GET | Buscar plato por nombre | 200
+GET | Listar platos por categoría | 200
+PUT | Reemplazar plato (PUT) | 200
+PATCH | Modificar precio y etiqueta (PATCH) | 200
+POST | Plato con datos inválidos (400) | 400
+PATCH | PATCH con precio inválido (400) | 400
+POST | Plato con categoría inexistente (400) | 400
+GET | Plato inexistente (404) | 404
+GET | Listar reservas | 200
+POST | Crear reserva (201) | 201
+GET | Obtener reserva por id | 200
+GET | Clientes frecuentes | 200
+PUT | Reemplazar reserva (PUT) | 200
+POST | Reserva incompleta (400) | 400
+POST | Teléfono inválido (400) | 400
+POST | Hora fuera de horario (400) | 400
+POST | Reserva con sede inexistente (400) | 400
+GET | Reserva inexistente (404) | 404
+DELETE | Eliminar reserva (204) | 204
+DELETE | Eliminar reserva ya borrada (404) | 404
+DELETE | Eliminar plato (204) | 204
+DELETE | Eliminar categoría sin platos (204) | 204

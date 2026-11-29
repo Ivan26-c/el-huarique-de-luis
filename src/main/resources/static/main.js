@@ -109,7 +109,7 @@ window.abrirModalEliminar = function (id, nombre) {
     nombreEl.textContent = `"${nombre}"`;
   }
   if (btnEl) {
-    btnEl.href = `/productos/eliminar/${id}`;
+    btnEl.action = `/productos/eliminar/${id}`;
   }
   if (modalEl) {
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -125,7 +125,7 @@ window.abrirModalEliminarReserva = function (id, nombre) {
     nombreEl.textContent = `"${nombre}"`;
   }
   if (btnEl) {
-    btnEl.href = `/reservas/eliminar/${id}`;
+    btnEl.action = `/reservas/eliminar/${id}`;
   }
   if (modalEl) {
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -134,20 +134,23 @@ window.abrirModalEliminarReserva = function (id, nombre) {
 };
 
 window.actualizarEstadoReserva = function (id, nuevoEstado) {
-  fetch(`/reservas/estado/${id}/${nuevoEstado}`)
+  fetch(`/reservas/estado/${id}/${nuevoEstado}`, {
+    method: 'POST',
+    redirect: 'error',
+    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content }
+  })
     .then(response => {
-      if (response.ok) {
-        const celda = document.getElementById(`estado-reserva-${id}`);
-        if (celda) {
-          if (nuevoEstado === 'Confirmada') {
-            celda.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Confirmada</span>';
-          } else if (nuevoEstado === 'Cancelada') {
-            celda.innerHTML = '<span class="badge bg-danger"><i class="bi bi-x-circle-fill me-1"></i>Cancelada</span>';
-          } else {
-            celda.innerHTML = '<span class="badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>Pendiente</span>';
-          }
+      if (!response.ok) throw new Error("Cambio rechazado");
+      const celda = document.getElementById(`estado-reserva-${id}`);
+      if (celda) {
+        if (nuevoEstado === 'Confirmada') {
+          celda.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Confirmada</span>';
+        } else if (nuevoEstado === 'Cancelada') {
+          celda.innerHTML = '<span class="badge bg-danger"><i class="bi bi-x-circle-fill me-1"></i>Cancelada</span>';
+        } else {
+          celda.innerHTML = '<span class="badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>Pendiente</span>';
         }
       }
     })
-    .catch(err => console.error('Error al actualizar estado:', err));
+    .catch(() => alert('No se pudo cambiar el estado. Actualiza la página e inténtalo otra vez.'));
 };

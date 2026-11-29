@@ -1,11 +1,17 @@
 package com.huarique.app.controller;
 
-import com.huarique.app.model.Reserva;
-import com.huarique.app.service.ReservaService;
+import com.huarique.app.entity.Reserva;
+import com.huarique.app.service.ReservaApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
+import com.huarique.app.validator.ReservaValidator;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,25 +22,45 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ReservaController {
 
     @Autowired
-    private ReservaService reservaService;
+    private ReservaApiService reservaService;
+
+    @Autowired
+    private ReservaValidator validator;
+
+    @InitBinder("reserva")
+    void configurar(WebDataBinder binder) {
+        binder.setAllowedFields("nombre", "telefono", "sede.id", "fecha", "hora", "personas");
+        binder.addValidators(validator);
+    }
 
     @PostMapping("/reservas/registrar")
-    public String registrarReserva(@ModelAttribute Reserva reserva, RedirectAttributes redirectAttributes) {
-        reservaService.registrar(reserva);
-        redirectAttributes.addFlashAttribute("reservaExitosa", reserva);
+    public String registrarReserva(@Valid @ModelAttribute("reserva") Reserva reserva, BindingResult errores, RedirectAttributes redirectAttributes) {
+        if (errores.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorReserva", errores.getAllErrors().getFirst().getDefaultMessage());
+        } else {
+            try {
+                redirectAttributes.addFlashAttribute("reservaExitosa", reservaService.guardar(reserva));
+            } catch (IllegalArgumentException ex) {
+                redirectAttributes.addFlashAttribute("errorReserva", ex.getMessage());
+            }
+        }
         return "redirect:/#reservas";
     }
 
-    @GetMapping("/reservas/estado/{id}/{nuevoEstado}")
+    @PostMapping("/reservas/estado/{id}/{nuevoEstado}")
     @ResponseBody
-    public ResponseEntity<String> cambiarEstado(@PathVariable int id, @PathVariable String nuevoEstado) {
-        reservaService.cambiarEstado(id, nuevoEstado);
-        return ResponseEntity.ok(nuevoEstado);
+    public ResponseEntity<String> cambiarEstado(@PathVariable Long id, @PathVariable String nuevoEstado) {
+        try {
+            if (!reservaService.cambiarEstado(id, nuevoEstado)) return ResponseEntity.notFound().build();
+            return ResponseEntity.ok(nuevoEstado);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
+        }
     }
 
-    @GetMapping("/reservas/eliminar/{id}")
-    public String eliminarReserva(@PathVariable int id) {
-        reservaService.eliminar(id);
+    @PostMapping("/reservas/eliminar/{id}")
+    public String eliminarReserva(@PathVariable Long id) {
+        if (!reservaService.eliminar(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return "redirect:/#panel-trabajador";
     }
 }

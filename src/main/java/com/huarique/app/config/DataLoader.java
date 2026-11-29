@@ -45,15 +45,15 @@ public class DataLoader implements CommandLineRunner {
             platoRepository.save(new Plato("Parrilla Mixta", "Selección de carnes a la parrilla", 55.0, "img/parrilla-mixta.jpg", "Parrilla", "bg-danger", parrillas));
             platoRepository.save(new Plato("Leche de Tigre", "Clásico jugo de cocción del ceviche", 18.0, "img/leche-de-tigre.jpg", "Entrada", "bg-info text-dark", entradas));
             platoRepository.save(new Plato("Combo Chihuan 1", "Combo de entrada y fondo", 60.0, "img/combo-chihuan-1.jpg", "Oferta", "bg-warning text-dark", combos));
-            platoRepository.save(new Plato("Anticuchos", "Brochetas de corazón a la parrilla", 20.0, "img/anticuchos.jpg", "Parrilla", "bg-danger", parrillas));
+            platoRepository.save(new Plato("Anticuchos", "Brochetas de corazón a la parrilla", 20.0, "img/Anticuchos.jpg", "Parrilla", "bg-danger", parrillas));
             platoRepository.save(new Plato("Combo Familiar 1", "Combo para 4 personas", 90.0, "img/combo-familiar-1.jpg", "Familiar", "bg-success", combos));
             platoRepository.save(new Plato("Chicha Morada", "Bebida tradicional peruana", 10.0, "img/chicha-morada.jpg", "Bebida", "bg-info text-dark", bebidas));
             platoRepository.save(new Plato("Papa Rellena", "Papa rellena con guiso de carne", 12.0, "img/papa-rellena.jpg", "Entrada", "bg-secondary", entradas));
         }
 
         if (sedeRepository.count() == 0) {
-            sedeRepository.save(new Sede("Sede Principal", "Por definir"));
-            sedeRepository.save(new Sede("Sede Secundaria", "Por definir"));
+            sedeRepository.save(new Sede("Sede Castilla", "Av. Progreso 1213, Castilla - Piura"));
+            sedeRepository.save(new Sede("Sede Ramón Castilla", "Av. Ramón Castilla 202, Castilla - Piura"));
         }
 
         if (reservaRepository.count() == 0) {

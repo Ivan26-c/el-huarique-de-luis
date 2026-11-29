@@ -1,16 +1,15 @@
 package com.huarique.app.config;
 
-import com.huarique.app.controller.HealthController;
-import com.huarique.app.controller.HomeController;
-import com.huarique.app.controller.LoginController;
-import com.huarique.app.controller.ProductoController;
-import com.huarique.app.controller.ReservaController;
-import com.huarique.app.service.PlatoService;
-import com.huarique.app.service.ReservaService;
+import com.huarique.app.service.PlatoApiService;
+import com.huarique.app.service.ReservaApiService;
+import com.huarique.app.repository.SedeRepository;
+import com.huarique.app.seguridad.JwtService;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.GrantedAuthority;
@@ -37,9 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-@WebMvcTest(controllers = {HomeController.class, LoginController.class, ProductoController.class,
-        ReservaController.class, HealthController.class})
-@Import({SecurityConfig.class, PlatoService.class, ReservaService.class})
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
 @TestPropertySource(properties = {
         "TRABAJADOR_PASSWORD=clave-trabajador",
         "ADMIN_PASSWORD=clave-admin"
@@ -56,10 +55,16 @@ class SecurityConfigTest {
     private PasswordEncoder passwordEncoder;
 
     @Autowired
-    private PlatoService platoService;
+    private PlatoApiService platoService;
 
     @Autowired
-    private ReservaService reservaService;
+    private ReservaApiService reservaService;
+
+    @Autowired
+    private SedeRepository sedes;
+
+    @Autowired
+    private JwtService jwt;
 
     private MockHttpSession iniciarSesion(String usuario, String clave) throws Exception {
         MvcResult resultado = mvc.perform(formLogin("/login").user("usuario", usuario).password("clave", clave))
@@ -94,12 +99,13 @@ class SecurityConfigTest {
         mvc.perform(post("/reservas/registrar").with(csrf())
                         .param("nombre", "Ana Ruiz")
                         .param("telefono", "987654321")
-                        .param("sede", "Castilla (Av. Progreso 1213)")
-                        .param("fecha", "2026-12-20")
+                        .param("sede.id", sedes.findAll().getFirst().getId().toString())
+                        .param("fecha", LocalDate.now().plusDays(1).toString())
                         .param("hora", "13:00")
                         .param("personas", "2"))
                 .andExpect(status().isFound())
-                .andExpect(redirectedUrl("/#reservas"));
+                .andExpect(redirectedUrl("/#reservas"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attributeExists("reservaExitosa"));
     }
 
     @Test
@@ -113,7 +119,7 @@ class SecurityConfigTest {
 
     @Test
     void reservaSinCsrfNoSeRegistra() throws Exception {
-        int antes = reservaService.listarTodas().size();
+        int antes = reservaService.listar().size();
 
         mvc.perform(post("/reservas/registrar")
                         .param("nombre", "Sin Token")
@@ -121,7 +127,7 @@ class SecurityConfigTest {
                         .param("personas", "2"))
                 .andExpect(status().isForbidden());
 
-        assertThat(reservaService.listarTodas()).hasSize(antes);
+        assertThat(reservaService.listar()).hasSize(antes);
     }
 
     // Login y logout
@@ -260,17 +266,17 @@ class SecurityConfigTest {
                         .param("clave", "clave-admin"))
                 .andExpect(redirectedUrl("/"));
 
-        assertThat(platoService.buscarPorId(2)).isNotNull();
+        assertThat(platoService.buscarPorId(2L)).isPresent();
     }
 
     @Test
     void trabajadorNoPuedeEliminarPlatos() throws Exception {
         MockHttpSession sesion = iniciarSesion("trabajador", "clave-trabajador");
 
-        mvc.perform(get("/productos/eliminar/3").session(sesion))
+        mvc.perform(post("/productos/eliminar/3").with(csrf()).session(sesion))
                 .andExpect(status().isForbidden());
 
-        assertThat(platoService.buscarPorId(3)).isNotNull();
+        assertThat(platoService.buscarPorId(3L)).isPresent();
     }
 
     // Reservas del panel
@@ -279,15 +285,15 @@ class SecurityConfigTest {
     void cambiarEstadoDeReservaSoloParaElPersonal() throws Exception {
         mvc.perform(get("/reservas/estado/2/Confirmada"))
                 .andExpect(redirectedUrl("/login"));
-        assertThat(reservaService.buscarPorId(2).getEstado()).isEqualTo("Pendiente");
+        assertThat(reservaService.buscarPorId(2L).orElseThrow().getEstado()).isEqualTo("Pendiente");
 
         MockHttpSession sesion = iniciarSesion("trabajador", "clave-trabajador");
-        mvc.perform(get("/reservas/estado/2/Confirmada").session(sesion))
+        mvc.perform(post("/reservas/estado/2/Confirmada").with(csrf()).session(sesion))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Confirmada"));
     }
 
-    // API mientras no exista JWT
+    // La API requiere Bearer aunque exista una sesión web
 
     @Test
     void apiSinSesionResponde401() throws Exception {
@@ -302,10 +308,33 @@ class SecurityConfigTest {
     void trabajadorNoPuedeCrearCategoriasEnLaApi() throws Exception {
         MockHttpSession sesion = iniciarSesion("trabajador", "clave-trabajador");
 
-        mvc.perform(post("/api/categorias").with(csrf()).session(sesion)
+        mvc.perform(get("/api/reservas").session(sesion)).andExpect(status().isUnauthorized());
+
+        mvc.perform(post("/api/categorias").header("Authorization", "Bearer " + jwt.emitir("trabajador"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Postres\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void jwtAlteradoOVencidoRecibe401() throws Exception {
+        String valido = jwt.emitir("trabajador");
+        var clave = io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                io.jsonwebtoken.io.Decoders.BASE64.decode("MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjI="));
+        String vencido = io.jsonwebtoken.Jwts.builder().issuer("el-huarique").subject("trabajador")
+                .expiration(java.util.Date.from(java.time.Instant.now().minusSeconds(60))).signWith(clave).compact();
+        for (String token : java.util.List.of(valido + "xyz", vencido)) {
+            mvc.perform(get("/api/reservas").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
+    void cambiosPorGetNoSeEjecutan() throws Exception {
+        var sesion = iniciarSesion("admin", "clave-admin");
+        for (String ruta : java.util.List.of("/productos/eliminar/2", "/reservas/eliminar/2", "/reservas/estado/2/Cancelada")) {
+            mvc.perform(get(ruta).session(sesion)).andExpect(status().isMethodNotAllowed());
+        }
     }
 
     // Cuentas y claves
