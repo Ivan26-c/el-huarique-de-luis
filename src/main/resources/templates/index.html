@@ -369,6 +369,10 @@
               type="button" role="tab" aria-controls="bebidas" aria-selected="false"><i
                 class="bi bi-cup-straw me-1"></i> Bebidas</button>
           </li>
+          <li class="nav-item" th:each="nombre, pos : ${otrasCategorias}" role="presentation">
+            <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" th:data-bs-target="|#otra-${pos.index}|"
+              role="tab" type="button" th:text="${nombre}"></button>
+          </li>
         </ul>
 
         <div class="tab-content" id="menu-tabsContent">
@@ -396,52 +400,10 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Leche de tigre clásico</td>
+                          <tr th:each="p : ${carta['Entradas']}" th:data-plato-id="${p.id}">
+                            <td class="text-start px-4 text-light fw-medium" th:text="${p.nombre}"></td>
                             <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 4.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Leche de tigre con chicharrón de pota <span
-                                class="badge bg-secondary ms-2">Pequeño</span></td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 5.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Leche de tigre con chicharrón de pota <span
-                                class="badge bg-warning text-dark ms-2">Grande</span></td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 7.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Papa rellena</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 3.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Papa rellena + ceviche de pota</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 5.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Papa rellena + ceviche de pota + chicharrón
-                              de
-                              pota</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 6.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Papa rellena + ceviche de filete o caballa
-                            </td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 7.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Papa rellena + ceviche de filete o caballa
-                              +
-                              chicharrón de pota</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 8.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill" th:with="valor=${p.precio}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                           </tr>
                         </tbody>
                       </table>
@@ -479,56 +441,14 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Ceviche de pota</td>
+                          <tr th:each="p : ${carta['Ceviches']}" th:data-plato-id="${p.id}">
+                            <td class="text-start px-2 px-md-4 text-light fw-medium"><span th:text="${p.nombre}"></span><small th:if="${p.precioPersonal != null}" class="d-block text-warning" th:text="|Precio base: S/ ${#numbers.formatDecimal(p.precio,1,2)}|"></small></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                10.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioPersonal != null ? p.precioPersonal : p.precio}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                15.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioMediana}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                20.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Ceviche de filete o caballa</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                10.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                15.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                20.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Ceviche mixto (filete, caballa,
-                              pota)</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                11.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                16.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                21.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Ceviche (filete o caballa) +
-                              chicharrón de
-                              pota</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                12.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                17.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                22.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioGrande}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                           </tr>
                         </tbody>
                       </table>
@@ -555,41 +475,14 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Chicharrón de pota</td>
+                          <tr th:each="p : ${carta['Chicharrones']}" th:data-plato-id="${p.id}">
+                            <td class="text-start px-2 px-md-4 text-light fw-medium"><span th:text="${p.nombre}"></span><small th:if="${p.precioPersonal != null}" class="d-block text-warning" th:text="|Precio base: S/ ${#numbers.formatDecimal(p.precio,1,2)}|"></small></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                12.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioPersonal != null ? p.precioPersonal : p.precio}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                17.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioMediana}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                22.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Chicharrón de pescado</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                16.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                20.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                25.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Chicharrón mixto</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                17.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                22.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                27.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioGrande}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                           </tr>
                         </tbody>
                       </table>
@@ -625,58 +518,14 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Dúo: Arroz con mariscos + ceviche
-                            </td>
+                          <tr th:each="p : ${carta['Dúos y Tríos']}" th:data-plato-id="${p.id}">
+                            <td class="text-start px-2 px-md-4 text-light fw-medium"><span th:text="${p.nombre}"></span><small th:if="${p.precioPersonal != null}" class="d-block text-warning" th:text="|Precio base: S/ ${#numbers.formatDecimal(p.precio,1,2)}|"></small></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                12.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioPersonal != null ? p.precioPersonal : p.precio}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                17.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioMediana}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                             <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                22.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Dúo: Arroz con mariscos +
-                              chicharrón de
-                              pota</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                12.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                17.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                22.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Trío: Arroz con mariscos +
-                              chicharrón pota
-                              + ceviche</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                12.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                17.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                22.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-2 px-md-4 text-light fw-medium">Trío: Arroz con mariscos + ceviche
-                              + papa
-                              rellena</td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                13.00</span></td>
-                            <td class="text-center px-1"><span
-                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill">S/
-                                18.00</span></td>
-                            <td class="text-center px-1"><span class="text-muted">-</span></td>
+                                class="badge bg-warning text-dark fw-bold px-2 px-md-3 py-1 py-md-2 rounded-pill" th:with="valor=${p.precioGrande}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                           </tr>
                         </tbody>
                       </table>
@@ -693,66 +542,14 @@
               <div class="col-lg-10">
                 <div class="row g-4">
 
-                  <div class="col-md-6">
-                    <div class="card h-100 shadow border border-white border-opacity-10 rounded-4 overflow-hidden"
-                      style="background: #1a1a2e;">
-                      <img src="img/ComboChihuan1.jpg" class="card-img-top" style="height: 200px; object-fit: cover;"
-                        alt="Combo Chihuan 1">
+                  <div class="col-md-6" th:each="p : ${carta['Combos']}">
+                    <div class="card h-100 shadow border border-white border-opacity-10 rounded-4 overflow-hidden" style="background: #1a1a2e;">
+                      <img th:if="${!#strings.isEmpty(p.imagenCarta)}" th:src="${#strings.startsWith(p.imagenCarta,'http') ? p.imagenCarta : '/' + p.imagenCarta}"
+                        class="card-img-top" style="height: 200px; object-fit: cover;" th:alt="${p.nombre}">
                       <div class="card-body p-4 text-center d-flex flex-column">
-                        <div><span class="badge bg-primary mb-3">Combo Chihuan 1</span></div>
-                        <p class="card-text text-light text-opacity-75 mb-4">Papa rellena + Ceviche de pota + Chicharrón
-                          + Leche de tigre + Gaseosa
-                          365ml</p>
-                        <h4 class="text-accent fw-bold mt-auto"><span
-                            class="badge bg-warning text-dark px-3 py-2 rounded-pill">S/ 11.00</span></h4>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <div class="card h-100 shadow border border-white border-opacity-10 rounded-4 overflow-hidden"
-                      style="background: #1a1a2e;">
-                      <img src="img/Combo_Chihuan2.png" class="card-img-top" style="height: 200px; object-fit: cover;"
-                        alt="Combo Chihuan 2">
-                      <div class="card-body p-4 text-center d-flex flex-column">
-                        <div><span class="badge bg-primary mb-3">Combo Chihuan 2</span></div>
-                        <p class="card-text text-light text-opacity-75 mb-4">Papa rellena + Ceviche de filete +
-                          Chicharrón + Leche de tigre +
-                          Gaseosa 355ml</p>
-                        <h4 class="text-accent fw-bold mt-auto"><span
-                            class="badge bg-warning text-dark px-3 py-2 rounded-pill">S/ 13.00</span></h4>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <div class="card h-100 shadow border border-white border-opacity-10 rounded-4 overflow-hidden"
-                      style="background: #1a1a2e;">
-                      <img src="img/ComboFamiliar1.jpg" class="card-img-top" style="height: 200px; object-fit: cover;"
-                        alt="Combo Familiar 1">
-                      <div class="card-body p-4 text-center d-flex flex-column">
-                        <div><span class="badge bg-success mb-3">Combo Familiar 1</span></div>
-                        <p class="card-text text-light text-opacity-75 mb-4">Un trío combinado grande: Arroz con marisco
-                          + Chicharrón de pota +
-                          Ceviche.<br>Incluye Gaseosa 1 1/2 litros</p>
-                        <h4 class="text-accent fw-bold mt-auto"><span
-                            class="badge bg-warning text-dark px-3 py-2 rounded-pill">S/ 27.00</span></h4>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <div class="card h-100 shadow border border-white border-opacity-10 rounded-4 overflow-hidden"
-                      style="background: #1a1a2e;">
-                      <img src="img/Combo_Familiar2.png" class="card-img-top" style="height: 200px; object-fit: cover;"
-                        alt="Combo Familiar 2">
-                      <div class="card-body p-4 text-center d-flex flex-column">
-                        <div><span class="badge bg-success mb-3">Combo Familiar 2</span></div>
-                        <p class="card-text text-light text-opacity-75 mb-4">Dúo grande: Ceviche de filete o caballa +
-                          Chicharrón de
-                          pota.<br>Incluye Gaseosa 1 1/2 litros</p>
-                        <h4 class="text-accent fw-bold mt-auto"><span
-                            class="badge bg-warning text-dark px-3 py-2 rounded-pill">S/ 27.00</span></h4>
+                        <div><span class="badge mb-3" th:classappend="${#strings.contains(p.nombre,'Familiar')} ? 'bg-success' : 'bg-primary'" th:text="${p.nombre}"></span></div>
+                        <p class="card-text text-light text-opacity-75 mb-4" th:text="${p.descripcionCarta}"></p>
+                        <h4 class="text-accent fw-bold mt-auto"><span class="badge bg-warning text-dark px-3 py-2 rounded-pill" th:text="|S/ ${#numbers.formatDecimal(p.precio,1,2)}|"></span></h4>
                       </div>
                     </div>
                   </div>
@@ -772,11 +569,9 @@
                       class="card bg-dark bg-opacity-50 border border-warning border-opacity-25 rounded-4 shadow-sm p-4 text-center mb-0">
                       <h4 class="text-warning fw-bold mb-2"><i class="bi bi-fire text-warning me-2"></i>Promoción Jueves
                         de Parrillas</h4>
-                      <p class="text-light text-opacity-75 mb-2">¡Aprovecha los jueves de promoción! Precio único en
-                        todos nuestros platos a la parrilla.</p>
-                      <div class="my-2">
-                        <span class="badge bg-warning text-dark fw-bold px-4 py-2 rounded-pill fs-6">Precio único: S/
-                          10.00</span>
+                      <p class="text-light text-opacity-75 mb-2">¡Aprovecha los jueves de promoción!</p>
+                      <div class="my-2" th:if="${precioJueves != null}">
+                        <span class="badge bg-warning text-dark fw-bold px-4 py-2 rounded-pill fs-6" th:text="|Precio único: S/ ${#numbers.formatDecimal(precioJueves,1,2)}|"></span>
                       </div>
                       <hr class="border-secondary border-opacity-25 my-3">
                       <p class="text-light text-opacity-50 small mb-0"><i
@@ -799,55 +594,10 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">2 palos de anticuchos</td>
+                          <tr th:each="p : ${carta['Jueves de Parrillas']}" th:data-plato-id="${p.id}">
+                            <td class="text-start px-4 text-light fw-medium" th:text="${p.nombre}"></td>
                             <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">2 palos de brochetas</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Mixta (1 anticucho y 1 brocheta)</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Mollejitas</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Pancitas</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Mixta (mollejitas y pancitas)</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Pollo a la parrilla</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Chuleta de res</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Chuleta de chancho</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Mostritos</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 10.00</span></td>
+                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill" th:with="valor=${p.precio}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                           </tr>
                         </tbody>
                       </table>
@@ -885,65 +635,10 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Vaso de cebada</td>
+                          <tr th:each="p : ${carta['Bebidas']}" th:data-plato-id="${p.id}">
+                            <td class="text-start px-4 text-light fw-medium" th:text="${p.nombre}"></td>
                             <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 1.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Jarra de cebada 1 1/2 Litros</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 6.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Vaso de chicha morada</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 2.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Jarra de chicha morada 1 1/2 Litros</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 8.00</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Gaseosa 355 ml</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 1.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Gaseosa 600 ml</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 3.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Gaseosa 1 1/2 Litros</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 6.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Agua mineral</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 2.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Cerveza Cristal personal</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 4.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Cerveza Pilsen personal</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 5.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Cusqueña trigo personal</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 6.50</span></td>
-                          </tr>
-                          <tr>
-                            <td class="text-start px-4 text-light fw-medium">Cusqueña negra personal</td>
-                            <td class="text-center"><span
-                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">S/ 6.50</span></td>
+                                class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill" th:with="valor=${p.precio}" th:text="${valor != null ? 'S/ ' + #numbers.formatDecimal(valor,1,2) : '—'}"></span></td>
                           </tr>
                         </tbody>
                       </table>
@@ -954,6 +649,15 @@
             </div>
           </div>
 
+          <div class="tab-pane fade" th:each="nombre, pos : ${otrasCategorias}" th:id="|otra-${pos.index}|" role="tabpanel">
+            <div class="table-responsive mx-auto rounded-4" style="max-width: 900px;">
+              <table class="table table-dark table-bordered table-hover mb-0">
+                <thead><tr><th>Plato</th><th>Precio</th></tr></thead>
+                <tbody><tr th:each="p : ${carta.get(nombre)}"><td th:text="${p.nombre}"></td>
+                  <td><span class="badge bg-warning text-dark rounded-pill" th:text="|S/ ${#numbers.formatDecimal(p.precio,1,2)}|"></span></td></tr></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1207,12 +911,11 @@
           style="background: #1a1a2e;">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h3 class="h4 text-warning fw-bold mb-0"><i class="bi bi-card-checklist me-2"></i>Gestión de Platos
-                Especiales</h3>
-              <p class="text-light text-opacity-75 small mb-0">Alta, baja y modificación de platos destacados</p>
+              <h3 class="h4 text-warning fw-bold mb-0"><i class="bi bi-card-checklist me-2"></i>Gestión de Especiales</h3>
+              <p class="text-light text-opacity-75 small mb-0">Platos destacados en el carrusel</p>
             </div>
             <a th:href="@{/productos/nuevo}" class="btn btn-warning text-dark fw-bold px-4 rounded-pill">
-              <i class="bi bi-plus-circle-fill me-1"></i>Agregar Nuevo Producto
+              <i class="bi bi-plus-circle-fill me-1"></i>Agregar especial
             </a>
           </div>
           <div class="table-responsive">
@@ -1231,7 +934,7 @@
                 <tr th:each="p : ${platos}">
                   <td class="fw-bold text-secondary text-center" th:text="${p.id}">1</td>
                   <td class="text-center">
-                    <img th:src="${#strings.startsWith(p.imagenUrl, 'http') ? p.imagenUrl : '/' + p.imagenUrl}"
+                    <img th:if="${p.especial}" th:src="${#strings.startsWith(p.imagenUrl, 'http') ? p.imagenUrl : '/' + p.imagenUrl}"
                       th:alt="${p.nombre}"
                       style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);"
                       onerror="this.src='/img/ceviche-mixto.jpg'">
@@ -1239,7 +942,7 @@
                   <td class="fw-semibold text-white" th:text="${p.nombre}">Ceviche Mixto</td>
                   <td class="text-warning fw-bold" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 2)}">S/ 38.00
                   </td>
-                  <td><span class="badge"
+                  <td><span th:if="${p.especial}" class="badge"
                       th:classappend="${p.colorEtiqueta != null and !#strings.isEmpty(p.colorEtiqueta) ? p.colorEtiqueta : 'bg-primary'}"
                       th:text="${p.etiqueta}">Popular</span></td>
                   <td class="text-center">
@@ -1257,6 +960,38 @@
             </table>
           </div>
         </div>
+
+        <section id="gestion-carta" th:if="${esAdmin}" class="card shadow-lg border border-white border-opacity-10 rounded-4 p-4 mb-5" style="background: #1a1a2e;">
+          <h3 class="h4 text-warning fw-bold mb-3"><i class="bi bi-journal-text me-2"></i>Gestión de la carta</h3>
+          <ul class="nav nav-pills gap-2 mb-3" role="tablist">
+            <li class="nav-item" th:each="cat : ${categoriasPanel}" role="presentation">
+              <button class="nav-link rounded-pill" data-bs-toggle="pill" type="button" role="tab"
+                th:id="|admin-tab-${cat.id}|" th:aria-controls="|admin-cat-${cat.id}|" th:aria-selected="${cat.id == categoriaActiva}"
+                th:classappend="${cat.id == categoriaActiva} ? 'active'" th:data-bs-target="|#admin-cat-${cat.id}|" th:text="${cat.nombre}"></button>
+            </li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade table-responsive" th:each="cat : ${categoriasPanel}" th:with="tamanos=${cat.nombre == 'Ceviches' or cat.nombre == 'Chicharrones' or cat.nombre == 'Dúos y Tríos'},combo=${cat.nombre == 'Combos'}" th:id="|admin-cat-${cat.id}|"
+              role="tabpanel" th:aria-labelledby="|admin-tab-${cat.id}|" th:classappend="${cat.id == categoriaActiva} ? 'show active'">
+              <table class="table table-dark table-hover table-bordered align-middle mb-0">
+                <thead class="table-warning"><tr><th>Producto</th><th th:if="${combo}">Descripción</th><th>Precio base</th><th th:if="${tamanos}">Personal</th><th th:if="${tamanos}">Mediana</th><th th:if="${tamanos}">Grande</th>
+                  <th scope="col"><a class="btn btn-dark btn-sm rounded-pill text-nowrap" th:href="@{/productos/nuevo(categoriaId=${cat.id},desdeCarta=true)}">+ Nuevo producto</a></th></tr></thead>
+                <tbody>
+                  <tr th:each="p : ${carta.get(cat.nombre)}">
+                    <td th:text="${p.nombre}"></td><td th:if="${combo}" th:text="${p.descripcionCarta}"></td>
+                    <td class="text-nowrap" th:text="|S/ ${#numbers.formatDecimal(p.precio,1,2)}|"></td>
+                    <td th:if="${tamanos}" th:each="precio : ${ {p.precioPersonal,p.precioMediana,p.precioGrande} }"
+                      class="text-nowrap" th:text="${precio == null ? '—' : 'S/ ' + #numbers.formatDecimal(precio,1,2)}"></td>
+                    <td><a class="btn btn-sm btn-outline-warning" th:href="@{/productos/editar/{id}(id=${p.id},desdeCarta=true)}">Editar</a>
+                      <button type="button" class="btn btn-sm btn-outline-danger" th:data-id="${p.id}" th:data-nombre="${p.nombre}"
+                        onclick="abrirModalEliminar(this.dataset.id,this.dataset.nombre)">Eliminar</button></td>
+                  </tr>
+                  <tr th:if="${!carta.containsKey(cat.nombre)}"><td th:colspan="${tamanos ? 6 : (combo ? 4 : 3)}">Esta categoría aún no tiene productos.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
         <div class="modal fade" id="modalEliminarPlato" tabindex="-1" aria-labelledby="modalEliminarPlatoLabel"
           aria-hidden="true">

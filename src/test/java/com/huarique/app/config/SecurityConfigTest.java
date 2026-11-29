@@ -7,6 +7,7 @@ import com.huarique.app.seguridad.JwtService;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.jdbc.Sql;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
+@Sql("/platos-prueba.sql")
 @AutoConfigureMockMvc
 @Transactional
 @TestPropertySource(properties = {
@@ -74,7 +76,88 @@ class SecurityConfigTest {
         return (MockHttpSession) resultado.getRequest().getSession(false);
     }
 
-    // Rutas públicas
+    @Test
+    void editarEspecialActualizaLaCartaYDesmarcarloConservaElPlato() throws Exception {
+        var admin = iniciarSesion("admin", "clave-admin");
+        var plato = platoService.buscarPorNombre("Ceviche Mixto").getFirst();
+        String ruta = "/productos/actualizar/" + plato.getId();
+        String categoria = plato.getCategoria().getId().toString();
+        var editar = post(ruta).session(admin).with(csrf())
+                .param("nombre", "Ceviche del día").param("precio", "42.50")
+                .param("categoria.id", categoria).param("especial", "true")
+                .param("descripcion", "Ceviche mixto").param("imagenUrl", plato.getImagenUrl())
+                .param("etiqueta", "Popular").param("precioMediana", "999");
+        mvc.perform(editar).andExpect(status().is3xxRedirection());
+        String pagina = mvc.perform(get("/")).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String menu = pagina.split("id=\"menu\"")[1].split("</section>")[0];
+        String carrusel = pagina.split("id=\"platosCarousel\"")[1].split("</section>")[0];
+        assertThat(menu).contains("Ceviche del día", "42.50").contains("img/ceviches.png", "img/entradas.png", "img/Combo_Chihuan2.png");
+        assertThat(platoService.buscarPorId(plato.getId()).orElseThrow().getPrecioMediana()).isEqualTo(16.0);
+        assertThat(carrusel).contains("Ceviche del día", "42.50");
+        mvc.perform(post(ruta).session(admin).with(csrf()).param("desdeCarta", "true")
+                        .param("nombre", "Ceviche familiar").param("precio", "44.00").param("categoria.id", categoria)
+                        .param("precioMediana", "18").param("imagenUrl", "otra.jpg").param("etiqueta", "Otra"))
+                .andExpect(status().is3xxRedirection());
+        var actualizado = platoService.buscarPorId(plato.getId()).orElseThrow();
+        assertThat(actualizado.getEtiqueta()).isEqualTo("Popular");
+        assertThat(actualizado.getImagenUrl()).isNotEqualTo("otra.jpg");
+        assertThat(actualizado.isEspecial()).isTrue();
+        pagina = mvc.perform(get("/")).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(pagina.split("id=\"platosCarousel\"")[1].split("</section>")[0]).contains("Ceviche familiar", "44.00");
+        mvc.perform(post(ruta).session(admin).with(csrf()).param("nombre", "Ceviche del día")
+                        .param("precio", "42.50").param("categoria.id", categoria).param("_especial", "on"))
+                .andExpect(status().is3xxRedirection());
+        pagina = mvc.perform(get("/")).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(pagina.split("id=\"menu\"")[1]).contains("Ceviche del día");
+        assertThat(pagina.split("id=\"platosCarousel\"")[1].split("</section>")[0]).doesNotContain("Ceviche del día");
+    }
+
+    @Test
+    void altaDeCartaUsaSuCategoriaSinExigirImagenNiEntrarAlCarrusel() throws Exception {
+        var admin = iniciarSesion("admin", "clave-admin");
+        var categoria = platoService.buscarPorNombre("Ceviche Mixto").getFirst().getCategoria();
+        String id = categoria.getId().toString();
+        mvc.perform(get("/productos/nuevo").session(admin).param("categoriaId", id).param("desdeCarta","true"))
+                .andExpect(status().isOk()).andExpect(model().attribute("desdeCarta", true));
+        mvc.perform(post("/productos/nuevo").session(admin).with(csrf()).param("desdeCarta","true")
+                        .param("_especial","on").param("categoria.id", id).param("nombre","Ceviche de prueba").param("precio","19.50"))
+                .andExpect(redirectedUrl("/?categoriaId=" + id + "#gestion-carta"));
+        String pagina = mvc.perform(get("/").session(admin).param("categoriaId",id)).andReturn()
+                .getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(pagina.split("id=\"menu\"")[1].split("</section>")[0]).contains("Ceviche de prueba");
+        String tabla = pagina.split("id=\"gestion-carta\"")[1].split("</section>")[0];
+        assertThat(tabla).contains("Ceviche de prueba", "19.50", "Nuevo producto").doesNotContain("<img");
+        assertThat(pagina.split("id=\"platosCarousel\"")[1].split("</section>")[0]).doesNotContain("Ceviche de prueba");
+    }
+
+    @Autowired
+    private DataLoader dataLoader;
+
+    @Test
+    void laPestanaParrillasMuestraSusPlatosYPrecios() throws Exception {
+        String pagina = mvc.perform(get("/")).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String menu = pagina.split("id=\"menu\"")[1].split("</section>")[0];
+        assertThat(menu).contains("Jueves de Parrillas", "img/parrillas.png", "2 palos de anticuchos", "Mostritos", "10.00")
+                .doesNotContain(">Parrillas</button>", "Parrilla Mixta");
+    }
+
+    @Test
+    void cargaInicialConservaTamanosYRespetaUnaBaja() throws Exception {
+        var ceviche = platoService.buscarPorNombre("Ceviche Mixto").getFirst();
+        assertThat(ceviche.getPrecio()).isEqualTo(38.0);
+        assertThat(ceviche.getPrecioPersonal()).isEqualTo(11.0);
+        assertThat(ceviche.getPrecioMediana()).isEqualTo(16.0);
+        assertThat(ceviche.getPrecioGrande()).isEqualTo(21.0);
+        var bebida = platoService.buscarPorNombre("Vaso de cebada").getFirst();
+        assertThat(bebida.isEspecial()).isFalse();
+        assertThat(bebida.getPrecio()).isEqualTo(1.50);
+        assertThat(bebida.getImagenUrl()).isEmpty();
+        platoService.eliminar(bebida.getId());
+        dataLoader.run();
+        assertThat(platoService.buscarPorNombre("Vaso de cebada")).isEmpty();
+    }
+
 
     @Test
     void visitanteVeLaCartaSinPanel() throws Exception {
@@ -110,8 +193,6 @@ class SecurityConfigTest {
 
     @Test
     void elTokenCsrfSeCreaAntesDeResponder() throws Exception {
-        // /status no tiene formularios: si la sesión existe es porque el token
-        // se generó al inicio, antes de que la vista empiece a escribirse
         MvcResult resultado = mvc.perform(get("/status")).andReturn();
 
         assertThat(resultado.getRequest().getSession(false)).isNotNull();
@@ -130,7 +211,6 @@ class SecurityConfigTest {
         assertThat(reservaService.listar()).hasSize(antes);
     }
 
-    // Login y logout
 
     @Test
     void loginCorrectoDelTrabajador() throws Exception {
@@ -195,7 +275,6 @@ class SecurityConfigTest {
                 .andExpect(model().attribute("esTrabajador", true));
     }
 
-    // Indicadores para Thymeleaf
 
     @Test
     void trabajadorVeReservasPeroNoGestionaPlatos() throws Exception {
@@ -219,7 +298,6 @@ class SecurityConfigTest {
                 .andExpect(model().attributeExists("reservas", "clientesFrecuentes"));
     }
 
-    // Comprobación del avance: /productos/nuevo con tres perfiles
 
     @Test
     void visitanteQueAbreProductosNuevoVaAlLogin() throws Exception {
@@ -279,7 +357,6 @@ class SecurityConfigTest {
         assertThat(platoService.buscarPorId(3L)).isPresent();
     }
 
-    // Reservas del panel
 
     @Test
     void cambiarEstadoDeReservaSoloParaElPersonal() throws Exception {
@@ -293,7 +370,6 @@ class SecurityConfigTest {
                 .andExpect(content().string("Confirmada"));
     }
 
-    // La API requiere Bearer aunque exista una sesión web
 
     @Test
     void apiSinSesionResponde401() throws Exception {
@@ -337,7 +413,6 @@ class SecurityConfigTest {
         }
     }
 
-    // Cuentas y claves
 
     @Test
     void lasClavesSeGuardanCifradasConBCrypt() {

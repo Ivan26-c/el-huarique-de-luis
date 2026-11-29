@@ -61,14 +61,11 @@ public class SecurityConfig {
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        // Público: carta, reserva de mesa, login y archivos estáticos
                         .requestMatchers("/style.css", "/main.js", "/img/**", "/favicon.ico").permitAll()
                         .requestMatchers("/error", "/status").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/login-invitado").permitAll()
                         .requestMatchers(HttpMethod.POST, "/reservas/registrar").permitAll()
-                        // Crear, editar y eliminar platos: solo administrador
                         .requestMatchers("/productos/**").hasRole(ADMIN)
-                        // Atender, cancelar o eliminar reservas: trabajador y administrador
                         .requestMatchers("/reservas/**").hasAnyRole(TRABAJADOR, ADMIN)
                         .anyRequest().authenticated())
                 .formLogin(form -> form
@@ -94,8 +91,6 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // Cuentas de demostración. Las claves llegan desde variables de entorno
-    // y se guardan en memoria ya cifradas con BCrypt.
     @Bean
     public UserDetailsService usuarios(PasswordEncoder passwordEncoder,
                                        @Value("${app.seguridad.clave-trabajador}") String claveTrabajador,
@@ -118,17 +113,12 @@ public class SecurityConfig {
         return clave;
     }
 
-    // index.html es grande y Tomcat empieza a enviarlo antes de que Thymeleaf
-    // llegue a los formularios. Si el token CSRF se creara recién ahí ya no se
-    // podría abrir la sesión, así que se genera al inicio de cada petición.
     private XorCsrfTokenRequestAttributeHandler tokenCsrfAlInicio() {
         XorCsrfTokenRequestAttributeHandler handler = new XorCsrfTokenRequestAttributeHandler();
         handler.setCsrfRequestAttributeName(null);
         return handler;
     }
 
-    // Después del login solo se vuelve a los formularios de platos.
-    // Las rutas que cambian datos (eliminar, cambiar estado) no se repiten.
     private HttpSessionRequestCache paginasParaVolver() {
         HttpSessionRequestCache cache = new HttpSessionRequestCache();
         cache.setRequestMatcher(new OrRequestMatcher(

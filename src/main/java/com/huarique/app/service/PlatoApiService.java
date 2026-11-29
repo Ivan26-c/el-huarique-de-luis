@@ -39,13 +39,47 @@ public class PlatoApiService {
     public Plato guardar(Plato plato) {
         plato.setId(null);
         plato.setCategoria(resolverCategoria(plato.getCategoria()));
-        corregirColor(plato);
+        completarCamposOpcionales(plato);
         return platoRepository.save(plato);
     }
 
-    // Reemplazo total (PUT)
+    public Categoria validarCategoriaCarta(Categoria seleccion) {
+        Categoria categoria = resolverCategoria(seleccion);
+        if ("Parrillas".equals(categoria.getNombre())) {
+            throw new IllegalArgumentException("Para la promoción selecciona Jueves de Parrillas");
+        }
+        return categoria;
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public Optional<Plato> actualizarDesdePanel(Long id, Plato datos, boolean desdeCarta) {
+        return platoRepository.buscarParaEditar(id).map(p -> {
+            p.setNombre(datos.getNombre());
+            p.setPrecio(datos.getPrecio());
+            if (desdeCarta) {
+                p.setCategoria(validarCategoriaCarta(datos.getCategoria()));
+                p.setDescripcionCarta(datos.getDescripcionCarta());
+                p.setPrecioPersonal(datos.getPrecioPersonal());
+                p.setPrecioMediana(datos.getPrecioMediana());
+                p.setPrecioGrande(datos.getPrecioGrande());
+            } else {
+                p.setEspecial(datos.isEspecial());
+                p.setDescripcion(datos.getDescripcion());
+                p.setImagenUrl(datos.getImagenUrl());
+                p.setEtiqueta(datos.getEtiqueta());
+                p.setColorEtiqueta(datos.getColorEtiqueta());
+                completarCamposOpcionales(p);
+            }
+            return p;
+        });
+    }
+
     public Optional<Plato> actualizarCompleto(Long id, Plato datos) {
         return platoRepository.findById(id).map(p -> {
+            p.setEspecial(datos.isEspecial());
+            p.setPrecioPersonal(datos.getPrecioPersonal());
+            p.setPrecioMediana(datos.getPrecioMediana());
+            p.setPrecioGrande(datos.getPrecioGrande());
             p.setNombre(datos.getNombre());
             p.setDescripcion(datos.getDescripcion());
             p.setPrecio(datos.getPrecio());
@@ -53,7 +87,7 @@ public class PlatoApiService {
             p.setEtiqueta(datos.getEtiqueta());
             p.setColorEtiqueta(datos.getColorEtiqueta());
             p.setCategoria(resolverCategoria(datos.getCategoria()));
-            corregirColor(p);
+            completarCamposOpcionales(p);
             return platoRepository.save(p);
         });
     }
@@ -86,7 +120,10 @@ public class PlatoApiService {
                 .orElseThrow(() -> new IllegalArgumentException("La categoría con id " + categoria.getId() + " no existe"));
     }
 
-    private void corregirColor(Plato plato) {
+    private void completarCamposOpcionales(Plato plato) {
+        if (plato.getImagenUrl() == null) plato.setImagenUrl("");
+        if (plato.getEtiqueta() == null) plato.setEtiqueta("");
+        if (plato.getDescripcion() == null) plato.setDescripcion("");
         if (plato.getColorEtiqueta() == null || plato.getColorEtiqueta().trim().isEmpty()) {
             plato.setColorEtiqueta("bg-primary");
         }

@@ -12,14 +12,13 @@ public class Plato {
     private Long id;
 
     @NotBlank(message = "El nombre es obligatorio")
-    @Size(min = 3, max = 60, message = "El nombre debe tener entre 3 y 60 caracteres")
-    @Column(nullable = false, length = 60)
+    @Size(min = 3, max = 100, message = "El nombre debe tener entre 3 y 100 caracteres")
+    @Column(nullable = false, length = 100)
     private String nombre;
 
-    @NotBlank(message = "La descripción es obligatoria")
     @Size(max = 200, message = "La descripción admite máximo 200 caracteres")
     @Column(nullable = false, length = 200)
-    private String descripcion;
+    private String descripcion = "";
 
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.50", message = "El precio mínimo es S/ 0.50")
@@ -27,15 +26,13 @@ public class Plato {
     @Column(nullable = false)
     private Double precio;
 
-    @NotBlank(message = "La ruta de la imagen es obligatoria")
     @Size(max = 150, message = "La ruta de la imagen admite máximo 150 caracteres")
     @Column(nullable = false, length = 150)
-    private String imagenUrl;
+    private String imagenUrl = "";
 
-    @NotBlank(message = "La etiqueta es obligatoria")
     @Size(max = 20, message = "La etiqueta admite máximo 20 caracteres")
     @Column(nullable = false, length = 20)
-    private String etiqueta;
+    private String etiqueta = "";
 
     @Size(max = 40, message = "El color admite máximo 40 caracteres")
     @Column(length = 40)
@@ -45,6 +42,32 @@ public class Plato {
     @ManyToOne
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
+
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean especial = true;
+
+    @DecimalMin("0.50")
+    @DecimalMax("999.99")
+    private Double precioPersonal;
+
+    @DecimalMin("0.50")
+    @DecimalMax("999.99")
+    private Double precioMediana;
+
+    @DecimalMin("0.50")
+    @DecimalMax("999.99")
+    private Double precioGrande;
+
+    @Size(max = 200)
+    private String descripcionCarta;
+
+    @Size(max = 150)
+    private String imagenCarta;
+
+    public String getDescripcionCarta() { return descripcionCarta; }
+    public void setDescripcionCarta(String texto) { descripcionCarta = texto; }
+    public String getImagenCarta() { return imagenCarta; }
+    public void setImagenCarta(String ruta) { imagenCarta = ruta; }
 
     public Plato() {
     }
@@ -83,4 +106,13 @@ public class Plato {
 
     public Categoria getCategoria() { return categoria; }
     public void setCategoria(Categoria categoria) { this.categoria = categoria; }
+
+    public boolean isEspecial() { return especial; }
+    public void setEspecial(boolean especial) { this.especial = especial; }
+    public Double getPrecioPersonal() { return precioPersonal; }
+    public void setPrecioPersonal(Double precio) { this.precioPersonal = precio; }
+    public Double getPrecioMediana() { return precioMediana; }
+    public void setPrecioMediana(Double precio) { this.precioMediana = precio; }
+    public Double getPrecioGrande() { return precioGrande; }
+    public void setPrecioGrande(Double precio) { this.precioGrande = precio; }
 }

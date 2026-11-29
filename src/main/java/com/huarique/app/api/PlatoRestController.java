@@ -24,7 +24,6 @@ public class PlatoRestController {
         this.platoValidator = platoValidator;
     }
 
-    // Se aplica solo al parámetro de tipo Plato (el nombre del binder es "plato")
     @InitBinder("plato")
     public void initBinder(WebDataBinder binder) {
         binder.addValidators(platoValidator);

@@ -30,32 +30,58 @@ public class ProductoController {
     private PlatoValidator validator;
 
     @InitBinder("plato")
-    void configurar(WebDataBinder binder) {
-        binder.setAllowedFields("nombre", "descripcion", "precio", "categoria.id", "imagenUrl", "etiqueta", "colorEtiqueta");
+    void configurar(WebDataBinder binder, jakarta.servlet.http.HttpServletRequest request) {
+        if (Boolean.parseBoolean(request.getParameter("desdeCarta"))) {
+            binder.setAllowedFields("nombre", "precio", "categoria.id", "descripcionCarta", "precioPersonal", "precioMediana", "precioGrande");
+            return;
+        }
+        binder.setAllowedFields("nombre", "descripcion", "precio", "categoria.id", "imagenUrl", "etiqueta", "colorEtiqueta",
+                "especial");
         binder.addValidators(validator);
     }
 
+    @ModelAttribute("plato")
+    Plato datosFormulario(@RequestParam(defaultValue = "false") boolean desdeCarta) {
+        Plato plato = new Plato();
+        plato.setEspecial(!desdeCarta);
+        return plato;
+    }
+
     @ModelAttribute("categorias")
-    List<Categoria> categorias() {
-        return categorias.listar();
+    List<Categoria> categorias(@RequestParam(defaultValue = "false") boolean desdeCarta) {
+        return categorias.listar().stream().filter(c -> !desdeCarta || !"Parrillas".equals(c.getNombre())).toList();
+    }
+
+    @ModelAttribute("desdeCarta")
+    boolean desdeCarta(@RequestParam(defaultValue = "false") boolean desdeCarta) {
+        return desdeCarta;
     }
 
     @GetMapping("/nuevo")
-    public String formNuevo(Model model) {
-        model.addAttribute("plato", new Plato());
+    public String formNuevo(Model model, @RequestParam(required = false) Long categoriaId,
+                            @RequestParam(defaultValue = "false") boolean desdeCarta) {
+        Plato plato = new Plato();
+        plato.setEspecial(!desdeCarta);
+        if (categoriaId != null) {
+            plato.setCategoria(categorias.buscarPorId(categoriaId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
+        }
+        model.addAttribute("plato", plato);
         return "producto-nuevo";
     }
 
     @PostMapping("/nuevo")
-    public String guardarNuevo(@Valid @ModelAttribute("plato") Plato plato, BindingResult errores) {
+    public String guardarNuevo(@Valid @ModelAttribute("plato") Plato plato, BindingResult errores,
+                            @RequestParam(defaultValue = "false") boolean desdeCarta) {
         if (errores.hasErrors()) return "producto-nuevo";
         try {
+            if (desdeCarta) platoService.validarCategoriaCarta(plato.getCategoria());
             platoService.guardar(plato);
         } catch (IllegalArgumentException ex) {
             errores.reject("categoria", ex.getMessage());
             return "producto-nuevo";
         }
-        return "redirect:/#panel-trabajador";
+        return desdeCarta ? "redirect:/?categoriaId=" + plato.getCategoria().getId() + "#gestion-carta" : "redirect:/#panel-trabajador";
     }
 
     @GetMapping({"/editar/{id}", "/editar-precio/{id}"})
@@ -66,17 +92,18 @@ public class ProductoController {
     }
 
     @PostMapping("/actualizar/{id}")
-    public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("plato") Plato plato, BindingResult errores) {
+    public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("plato") Plato plato, BindingResult errores,
+                            @RequestParam(defaultValue = "false") boolean desdeCarta) {
         plato.setId(id);
         if (errores.hasErrors()) return "producto-editar";
         try {
-            platoService.actualizarCompleto(id, plato)
+            platoService.actualizarDesdePanel(id, plato, desdeCarta)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         } catch (IllegalArgumentException ex) {
             errores.reject("categoria", ex.getMessage());
             return "producto-editar";
         }
-        return "redirect:/#panel-trabajador";
+        return desdeCarta ? "redirect:/?categoriaId=" + plato.getCategoria().getId() + "#gestion-carta" : "redirect:/#panel-trabajador";
     }
 
     @PostMapping("/actualizar-precio/{id}")
